@@ -83,4 +83,4 @@ public void calculate_PR(double e,int max, double d) {
 		}
 	}
 ```
-The effect of different parameters and the information on the data sets I used can be accessed in the pdf file in the repository.  
+The effect of different parameters and the information on the data sets I used can be accessed in the pdf file provided in the repository.  
