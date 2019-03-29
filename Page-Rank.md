@@ -2,17 +2,17 @@
 
 A page is considered popular if a lot of pages are referring to it. It is also reasonable to assume that if there is a link from a popular page to a another page then the referred page could also become popular. 
 
-Can we predict where we will end up in? The first answer could be: Most probably in one of the popular pages. But what if there is a loop between the pages, e.g., A->B->A ? Or what if we end up in a page that does not have any links to other pages, i.e., the page is a sink? Also, does it matter how many links are provided to other web pages on a given web-page? 
+Can we predict which page we will end up on? The first answer could be: Most probably in one of the popular pages. But what if there is a loop between the pages, e.g., A->B->A ? Or what if we end up in a page that does not have any links to other pages, i.e., the page is a sink?  
  
 The Page Rank algorithm generates a probability distribution describing how likely a person randomly clicking on links on some websites will end up at any particular page. It works based on the fact that the page rank of a page depends on the page rank of the pages pointing to it and is computed via an iterative algorithm using the formula:
  
 PR(A) = (1-d) + d (PR(P1)/out(P1) + … + PR(Pn)/out(Pn)) 
 
- In this formula each P is a page pointing to page A, PR(P) indicates the page rank at a given node P and out(P) is the number of edges going out of that node. Indeed, the more links provided on a certain web-page, the less likely one would end up in a particular one of them. d is called the damping factor. It is used to avoid a very popular page to get all of the attention and would try to balance the attention.
+ In this formula P1,P2,...,Pn are the pages pointing to page A. PR(P) indicates the page rank at a given node P and out(P) is the out degree of that node. Indeed, the more links provided on a certain web-page to other pages, the less likely one would end up in a particular one of them. d is called the damping factor. It is used to avoid a very popular page to get all of the attention and would try to balance the attention.
 
-I will present the network as a digraph for which each web-page is represented as a node and if page a points to page b there will be an edge between them. In my implementation, if website a points to website b, I store their URL in an array called URLS. I will store the entire set of links in an arraylist called links and will eventually build the network using them a hashmap data structure and my node class. 
+I will present the network as a digraph for which each web-page is represented as a node and if page a points to page b there will be an edge between them. In my implementation, if website a points to website b, I store their URLs in an array called URLS[2]. I will store the entire set of links in an arraylist called links and will eventually build the network using the links, a hashmap data structure and my node class. 
 
-I will first initialize my network by creating the nodes using the the Links array_list 
+I will first initialize my network by creating the nodes and connecting them using the information provided in the Links array_list. 
 ```ruby
 public void Creat_Network() {
 		for (int i = 0; i < links.size(); i++) {
@@ -27,7 +27,7 @@ public void Creat_Network() {
 		initialize();
 	}
 ```
-Then I will connect the nodes using the initialize function 
+For the initialization step, I initialized all the pages to have the same initial page rank by setting their value equal to 1/(number_of_web_pages) using the initialize function below: 
 ```ruby
 	private void initialize() {
 		for (Map.Entry<String, Node> entry : Web_sites.entrySet()) {
@@ -36,11 +36,12 @@ Then I will connect the nodes using the initialize function
 	}
 
 ```
-Note that at first the page rank of all of the pages is equal and sat to one and then it will be updated through the iterations. 
+ 
 
-I also keep track of the sinks and will set the value of the dumping factor as both of these parameters will play a huge role in the design of the page rank algorithm .
+I also kept track of the sinks and sat the value of the damping factor at the beginning as both of these parameters will play a huge role in the design of the page rank algorithm. (Usually the damping factor is sat to 0.85 but I have also tried other values). 
 
-The following block of code computes the page rank of each of the nodes in the netwroks:
+As mentioned before, The page rank algorithm is an iterative algorithm. The update in the value of the page rank of each node in the network will continue until either the change in the overall page rank is less than epsilon (e) or we have reached a certain number of iterations. The following block of code computes the page rank of each of the nodes in the network:
+
 ```ruby
 public void calculate_PR(double e,int max, double d) {
 		int count=0;
